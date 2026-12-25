@@ -62,6 +62,7 @@ footer {
     height:46.4px;
     padding:10px 20px;
     border:solid;
+    border-color: black;
     border-width:2px;
     border-radius:10px;
     margin-top:10px;

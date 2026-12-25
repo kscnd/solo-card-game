@@ -20,7 +20,7 @@ const oc = {
      * @param {string} card 버리는 카드
      * @param {string} arrayName 덱 주인
      */
-    discard(card, arrayName) {
+    async discard(card, arrayName) {
         if (state !== "ready") return;
         if (arrayName !== turn) return;
         if (discards.indexOf(card) + 1) return; 
@@ -51,13 +51,15 @@ const oc = {
         document.getElementById(`oc_discard`).firstElementChild.style.backgroundColor = "#FAFAFA";
         discards.push(card);
         suit.innerText = card[card.length - 1];
-        this.colorAvailable();
         
         //패에 카드 없으면 종료
         if (dealer.length === 0 || player.length === 0) {
             end();
             return;
         }
+
+        if (card[0] === '7' && arrayName === "player") await this.changeSuit(); 
+        this.colorAvailable();
 
         //공격 코드
         this.isAttacking = true;
@@ -82,6 +84,34 @@ const oc = {
         }
         if (turn === "dealer") this.dealerAct();
     },
+    suitInput() {
+        return new Promise((resolve) => {
+            document.getElementById("oc_spade").addEventListener("click", () => resolve("♠"));
+            document.getElementById("oc_diamond").addEventListener("click", () => resolve("♦"));
+            document.getElementById("oc_heart").addEventListener("click", () => resolve("♥"));
+            document.getElementById("oc_club").addEventListener("click", () => resolve("♣"));
+        })
+    }, 
+    async changeSuit() {
+        state = "setting";
+        this.colorAvailable();
+        document.getElementById("oc_draw").style.display = "none";
+        document.getElementById("oc_spade").style.display = "inline-block";
+        document.getElementById("oc_diamond").style.display = "inline-block";
+        document.getElementById("oc_heart").style.display = "inline-block";
+        document.getElementById("oc_club").style.display = "inline-block";
+
+        //let newSuit = await this.suitInput();
+        document.getElementById("oc_suit").innerText = await this.suitInput();
+
+        document.getElementById("oc_draw").style.display = "inline-block";
+        document.getElementById("oc_spade").style.display = "none";
+        document.getElementById("oc_diamond").style.display = "none";
+        document.getElementById("oc_heart").style.display = "none";
+        document.getElementById("oc_club").style.display = "none";
+        state = "ready";
+        turn = "dealer";
+    }, 
     /**
      * 덱에 낼 수 있는게 있는지 체크
      * @param {string[]} array 단일 카드면 배열로 감싸야 함
@@ -338,9 +368,9 @@ function draw(array, arrayName) {
             }
             setTimeout(() => {
                 state = "ready";
-                oc.colorAvailable();
                 oc.damage = 0;
                 oc.isAttacking = false;
+                oc.colorAvailable();
                 if (array.length >= 25) end();
             }, 500 * (oc.damage));
             break;
