@@ -27,6 +27,8 @@ const oc = {
         if (this.checkAvailable([card])[0] === false) return;
         const lastCard = document.getElementById("oc_discard").innerText;
         let suit = document.getElementById("oc_suit");
+
+        //패에서 카드 지우기
         if (arrayName === "player") {
             document.getElementById(card).remove();
             player.splice(player.indexOf(card), 1);
@@ -41,16 +43,23 @@ const oc = {
                 document.getElementById("oc_textbox").innerText = "플레이어 턴";
             } else turn = "dealer";
         }
+
+        //버린 더미에 카드 추가
         document.getElementById(`oc_discard2`).innerHTML = displaycard(lastCard);
+        document.getElementById(`oc_discard2`).firstElementChild.style.backgroundColor = "#E5E5F0";
         document.getElementById("oc_discard").innerHTML = displaycard(card);
+        document.getElementById(`oc_discard`).firstElementChild.style.backgroundColor = "#FAFAFA";
         discards.push(card);
         suit.innerText = card[card.length - 1];
+        this.colorAvailable();
         
+        //패에 카드 없으면 종료
         if (dealer.length === 0 || player.length === 0) {
             end();
             return;
         }
 
+        //공격 코드
         this.isAttacking = true;
         switch (card) {
             case "A♠":
@@ -71,7 +80,7 @@ const oc = {
                 this.isAttacking = false;
                 break;
         }
-        if (turn === "dealer") this.dealerAct()
+        if (turn === "dealer") this.dealerAct();
     },
     /**
      * 덱에 낼 수 있는게 있는지 체크
@@ -101,19 +110,43 @@ const oc = {
         barray.push(b);
         barray = barray.slice(1);
         return barray;
-    },
+    }, 
+    /**
+     * 플레이어 덱의 가능한 카드 색 입히기
+     */
+    colorAvailable() {
+        let oc_player = document.getElementById("oc_player");
+        if (turn === "dealer" || state === "setting") {
+            oc_player.style.backgroundColor = "#DCDCE0";
+            for (let i = 0; i < player.length; i++) {
+                oc_player.children[i].style.backgroundColor = "#DCDCE0";
+            }
+            return;
+        }
+        const available = this.checkAvailable(player);
+        for (let i = 0; i < player.length; i++) {
+            oc_player.style.backgroundColor = "#FFFFFF";
+            if (available[i]) oc_player.children[i].style.backgroundColor = "#FFFFFF";
+            else oc_player.children[i].style.backgroundColor = "#DCDCE0";
+        }
+    }, 
     dealerAct() {
         if (state !== "ready") return;
         turn = "dealer";
+        this.colorAvailable();
         document.getElementById("oc_textbox").innerText = "딜러 행동 중";
         c = this.checkAvailable(dealer).indexOf(true);
         if (c === -1) {
             setTimeout(() => {
                 draw(dealer, "dealer");
                 turn = "player";
+                this.colorAvailable();
                 document.getElementById("oc_textbox").innerText = "플레이어 턴";
             }, 1000);
-        } else setTimeout(() => {this.discard(dealer[c], "dealer")}, 1000);
+        } else setTimeout(() => {
+            this.discard(dealer[c], "dealer");
+            oc.colorAvailable();
+        }, 1000);
     }
 } 
 
@@ -242,6 +275,7 @@ function bet(point) {
             let array = [];
             document.getElementById("oc_discard").innerHTML = "";
             draw(array, 'discard');
+            document.getElementById("oc_discard").firstElementChild.style.backgroundColor = "#FAFAFA";
             discards.push(document.getElementById("oc_discard").innerText);
             let lastCard = document.getElementById("oc_discard").innerText
             document.getElementById("oc_suit").innerText = lastCard[lastCard.length - 1];
@@ -250,6 +284,7 @@ function bet(point) {
                 draw(player, 'player');
                 draw(dealer, 'dealer');
             }
+            oc.colorAvailable();
             break;
     }
     
@@ -283,6 +318,7 @@ function draw(array, arrayName) {
                 document.getElementById(`oc_${arrayName}`).innerHTML += displaycard(array[array.length - 1]);
             }
             state = "setting";
+            oc.colorAvailable();
             for (let i = 1; i < oc.damage; i++) {
                 setTimeout(() => {
                     if (cardList.length === 0) {
@@ -302,6 +338,7 @@ function draw(array, arrayName) {
             }
             setTimeout(() => {
                 state = "ready";
+                oc.colorAvailable();
                 oc.damage = 0;
                 oc.isAttacking = false;
                 if (array.length >= 25) end();
@@ -429,17 +466,17 @@ function displaycard(card) {
             switch (card[card.length - 1]) {
                 case "♦":
                 case "♥":
-                    return `<div class="card" style="color: red">${card}</div>`;
+                    return `<div id="${card}" class="card" style="color: red">${card}</div>`;
                 default:
-                    return `<div class="card">${card}</div>`
+                    return `<div id="${card}" class="card">${card}</div>`
             }
             case "onecard":
             switch (card[card.length - 1]) {
                 case "♦":
                 case "♥":
-                    return `<div class="card" id="${card}" style="color: red" onclick="oc.discard('${card}', 'player')">${card}</div>`;
+                    return `<div id="${card}" class="card" id="${card}" style="color: red" onclick="oc.discard('${card}', 'player')">${card}</div>`;
                 default:
-                    return `<div class="card" id="${card}" onclick="oc.discard('${card}', 'player')">${card}</div>`
+                    return `<div id="${card}" class="card" id="${card}" onclick="oc.discard('${card}', 'player')">${card}</div>`
             }
     }
 }
@@ -465,7 +502,9 @@ document.getElementById("oc_draw").addEventListener("click", () => {
     }
 })
 
+
 document.getElementById("newgame").addEventListener("click", () => reset());
+
 document.getElementById("start").addEventListener("click", () => {
     let point;
     switch (mode) {
@@ -478,6 +517,7 @@ document.getElementById("start").addEventListener("click", () => {
     }
     bet(point);
 })
+
 document.getElementById("guide").addEventListener("click", () => {
     switch (mode) {
         case "blackjack":
@@ -491,6 +531,7 @@ document.getElementById("guide").addEventListener("click", () => {
     document.getElementById("guide").style.display = "none";
     document.getElementById("turnback").style.display = "inline-block";
 })
+
 document.getElementById("turnback").addEventListener("click", () => {
     switch (mode) {
         case "bj_guide":

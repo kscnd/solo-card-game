@@ -77,7 +77,7 @@ footer {
     margin-top:20px;
 }
 #oc_discard {
-    background-color: #DCDCDC;
+    background-color: #DCDCE0;
     position:absolute;
     top:50px;
     left: 50%;
@@ -86,7 +86,7 @@ footer {
     z-index:1;
 }
 #oc_discard2 {
-    background-color:#C0C0C0;
+    background-color:#C0C0D0;
     position:absolute;
     left: 50%;
     transform: translateX(-50%);
