@@ -102,4 +102,7 @@ footer {
     top:50px;
     left:calc(50vw + 50px);
 }
+#oc_dealer {
+    overflow-anchor:none;
+}
 #main {display:block;}

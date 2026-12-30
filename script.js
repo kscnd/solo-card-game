@@ -219,7 +219,7 @@ function reset() { //게임 끝난 후 모드 변경 없이 리셋 때 필요
             document.getElementById("bj_stop").style.display = "none";
             break;
         case "onecard":
-            document.getElementById("oc_textbox").innerText = "플레이 방법을 꼭 읽어주세요!";
+            document.getElementById("oc_textbox").innerText = "베팅할 포인트를 입력하세요";
             document.getElementById("oc_betpoint").style.display = "inline-block";
             document.getElementById("start").style.display = "inline-block";
             document.getElementById("oc_draw").style.display = "none";
@@ -247,13 +247,18 @@ function end() {
         case "onecard":
             document.getElementById("oc_draw").style.display = "none";
             if (dealer.length === 0) {
-                document.getElementById("oc_textbox").innerText = "딜러 승리!";
+                document.getElementById("oc_textbox").innerText = `딜러 승리! 베팅한 ${betPoint}포인트를 모두 잃습니다.`;
             } else if (player.length === 0) {
-                document.getElementById("oc_textbox").innerText = "플레이어 승리!";
+                document.getElementById("oc_textbox").innerText = `플레이어 승리! 베팅한 ${betPoint * 2}포인트를 추가로 얻습니다.`;
+                localStorage.currentPoint = Number(localStorage.currentPoint) + betPoint * 2;
+                document.getElementById("currentPoint").innerText = `현재 포인트: ${localStorage.currentPoint}`;
+
             } else if (player.length >= 25) {
-                document.getElementById("oc_textbox").innerText = "플레이어 파산! 딜러 승리!";
+                document.getElementById("oc_textbox").innerText = `플레이어 파산! 딜러 승리! 베팅한 ${betPoint}포인트를 모두 잃습니다.`;
             } else if (dealer.length >= 25) {
-                document.getElementById("oc_textbox").innerText = "딜러 파산! 플레이어 승리!";
+                document.getElementById("oc_textbox").innerText = `딜러 파산! 플레이어 승리! 베팅한 ${betPoint * 2}포인트를 추가로 얻습니다.`;
+                localStorage.currentPoint = Number(localStorage.currentPoint) + betPoint * 2;
+                document.getElementById("currentPoint").innerText = `현재 포인트: ${localStorage.currentPoint}`;
             } else {
                 document.getElementById("oc_textbox").innerText = "ERROR";
             }
@@ -267,16 +272,23 @@ function end() {
  */
 function bet(point) {
     betPoint = Number(point);
+    let textbox;
+    switch (mode) {
+        case "blackjack":
+            textbox = document.getElementById("bj_textbox");
+        case "onecard":
+            textbox = document.getElementById("oc_textbox");
+    }
     if (Number(localStorage.currentPoint) < betPoint) {
-        document.getElementById("bj_textbox").innerText = "포인트가 부족합니다";
+        textbox.innerText = "포인트가 부족합니다";
         return "포인트 부족"
     }
     if (betPoint % 1) {
-        document.getElementById("bj_textbox").innerText = "정수를 입력해 주세요";
+        textbox.innerText = "정수를 입력해 주세요";
         return "정수 아님";
     }
     if (betPoint < 0) {
-        document.getElementById("bj_textbox").innerText = "양수 값을 입력해 주세요";
+        textbox.innerText = "양수 값을 입력해 주세요";
         return "음수임"
     }// 예외사항 
     localStorage.currentPoint = Number(localStorage.currentPoint) - betPoint;
@@ -302,6 +314,7 @@ function bet(point) {
             state = "setting";
             document.getElementById("oc_draw").style.display = "inline-block";
             document.getElementById("oc_betpoint").style.display = "none";
+            document.getElementById("oc_textbox").innerText = "플레이어 턴";
             let array = [];
             document.getElementById("oc_discard").innerHTML = "";
             draw(array, 'discard');
@@ -476,7 +489,7 @@ function numChange(card) {
                 case "1":
                 case "J":
                 case "Q":
-                    case "K":
+                case "K":
                     return 10;
                 default:
                     return Number(card[0]);
@@ -542,7 +555,7 @@ document.getElementById("start").addEventListener("click", () => {
             point = document.getElementById("bj_betpoint").value;
             break;
         case "onecard":
-            point = 0;
+            point = document.getElementById("oc_betpoint").value;
             break;
     }
     bet(point);
