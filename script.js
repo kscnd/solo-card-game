@@ -176,7 +176,6 @@ const oc = {
         } else setTimeout(() => {
             let card = dealer[c]
             this.discard(card, "dealer");
-            oc.colorAvailable();
             if (card[0] === '7') {
                 let suitnums = [0, 0, 0, 0];
                 dealer.forEach((x) => {++suitnums[Math.floor(list.indexOf(x) / 13)]})
@@ -195,6 +194,7 @@ const oc = {
                         break;
                 }
             }
+            this.colorAvailable();
         }, 1000);
     }
 } 
