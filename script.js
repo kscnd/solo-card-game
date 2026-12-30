@@ -174,8 +174,27 @@ const oc = {
                 document.getElementById("oc_textbox").innerText = "플레이어 턴";
             }, 1000);
         } else setTimeout(() => {
-            this.discard(dealer[c], "dealer");
+            let card = dealer[c]
+            this.discard(card, "dealer");
             oc.colorAvailable();
+            if (card[0] === '7') {
+                let suitnums = [0, 0, 0, 0];
+                dealer.forEach((x) => {++suitnums[Math.floor(list.indexOf(x) / 13)]})
+                switch (Math.max(...suitnums)) {
+                    case suitnums[3]:
+                        document.getElementById("oc_suit").innerText = '♣';
+                        break;
+                    case suitnums[2]:
+                        document.getElementById("oc_suit").innerText = '♥';
+                        break;
+                    case suitnums[1]:
+                        document.getElementById("oc_suit").innerText = '♦';
+                        break;
+                    case suitnums[0]:
+                        document.getElementById("oc_suit").innerText = '♠';
+                        break;
+                }
+            }
         }, 1000);
     }
 } 
@@ -276,8 +295,10 @@ function bet(point) {
     switch (mode) {
         case "blackjack":
             textbox = document.getElementById("bj_textbox");
+            break;
         case "onecard":
             textbox = document.getElementById("oc_textbox");
+            break;
     }
     if (Number(localStorage.currentPoint) < betPoint) {
         textbox.innerText = "포인트가 부족합니다";
